@@ -1,0 +1,14 @@
+[
+  {
+    "name": "UniswapV2",
+    "type": "graphql",
+    "fetcher": "uniswapV2",
+    "graphqlUrl": "https://gateway.thegraph.com/api/server_a50b402765355b1ab77cdfb57451ea74/subgraphs/id/A3Np3RQbaBA6oKJgiwDJeo5T3zrYfGHPWFYayMwtNDum"
+  },
+  {
+    "name": "SushiSwap",
+    "type": "graphql",
+    "fetcher": "sushiswap",
+    "graphqlUrl": "https://api.thegraph.com/subgraphs/name/sushiswap/exchange"
+  }
+] 
