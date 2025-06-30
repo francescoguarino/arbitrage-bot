@@ -4,6 +4,9 @@ const QUOTER_ABI = [
 ];
 const QUOTER_ADDRESS = '0xb27308f9F90D607463bb33eA1BeBb41C27CE5AB6'; // Uniswap v3 Quoter
 
+// Fee di default: 0.3%
+const DEFAULT_FEE = 3000;
+
 class UniswapV3Fetcher {
   constructor(provider) {
     this.provider = provider;
@@ -33,4 +36,24 @@ class UniswapV3Fetcher {
   }
 }
 
-module.exports = UniswapV3Fetcher; 
+async function getQuote(tokenIn, tokenOut, amountIn, provider) {
+  const quoter = new ethers.Contract(QUOTER_ADDRESS, QUOTER_ABI, provider);
+  try {
+    // amountIn deve essere stringa o BigNumber
+    const quoted = await quoter.callStatic.quoteExactInputSingle(
+      tokenIn,
+      tokenOut,
+      DEFAULT_FEE,
+      amountIn,
+      0
+    );
+    return {
+      amountOut: quoted.toString(),
+      route: "UniswapV3"
+    };
+  } catch (e) {
+    throw new Error(`[UniswapV3Fetcher] ${e.message}`);
+  }
+}
+
+module.exports = { getQuote }; 

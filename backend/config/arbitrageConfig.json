@@ -1,0 +1,9 @@
+{
+  "pollingInterval": 7000,
+  "gasUsed": 300000,
+  "gasPriceGwei": 30,
+  "ethUsdPrice": 3500,
+  "gasCostUsd": 12,
+  "flashLoanFeePct": 0.0009,
+  "minProfitETH": 0.01
+} 

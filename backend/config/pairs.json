@@ -1,6 +1,122 @@
 [
   {
-    "tokenA": "WETH",
-    "tokenB": "USDC"
+    "symbol": "WETH/DAI",
+    "tokenA": "0xC02aaA39b223FE8D0A0e5C4F27eAD9083C756Cc2",
+    "tokenB": "0x6B175474E89094C44Da98b954EedeAC495271d0F",
+    "decimalsA": 18,
+    "decimalsB": 18,
+    "amountIn": "1"
+  },
+  {
+    "symbol": "WETH/USDT",
+    "tokenA": "0xC02aaA39b223FE8D0A0e5C4F27eAD9083C756Cc2",
+    "tokenB": "0xdAC17F958D2ee523a2206206994597C13D831ec7",
+    "decimalsA": 18,
+    "decimalsB": 6,
+    "amountIn": "1"
+  },
+  {
+    "symbol": "WETH/AAVE",
+    "tokenA": "0xC02aaA39b223FE8D0A0e5C4F27eAD9083C756Cc2",
+    "tokenB": "0x7Fc66500c84A76Ad7e9c93437bFc5Ac33E2DDaE9",
+    "decimalsA": 18,
+    "decimalsB": 18,
+    "amountIn": "1"
+  },
+  {
+    "symbol": "WETH/UNI",
+    "tokenA": "0xC02aaA39b223FE8D0A0e5C4F27eAD9083C756Cc2",
+    "tokenB": "0x1f9840a85d5aF5bf1D1762F925BDADdC4201F984",
+    "decimalsA": 18,
+    "decimalsB": 18,
+    "amountIn": "1"
+  },
+  {
+    "symbol": "WETH/MKR",
+    "tokenA": "0xC02aaA39b223FE8D0A0e5C4F27eAD9083C756Cc2",
+    "tokenB": "0x9f8F72aA9304c8B593d555F12eF6589cC3A579A2",
+    "decimalsA": 18,
+    "decimalsB": 18,
+    "amountIn": "1"
+  },
+  {
+    "symbol": "WETH/LINK",
+    "tokenA": "0xC02aaA39b223FE8D0A0e5C4F27eAD9083C756Cc2",
+    "tokenB": "0x514910771AF9Ca656af840dff83E8264EcF986CA",
+    "decimalsA": 18,
+    "decimalsB": 18,
+    "amountIn": "1"
+  },
+  {
+    "symbol": "WETH/SUSHI",
+    "tokenA": "0xC02aaA39b223FE8D0A0e5C4F27eAD9083C756Cc2",
+    "tokenB": "0x6B3595068778DD592e39A122f4f5a5cF09C90fE2",
+    "decimalsA": 18,
+    "decimalsB": 18,
+    "amountIn": "1"
+  },
+  {
+    "symbol": "WETH/YFI",
+    "tokenA": "0xC02aaA39b223FE8D0A0e5C4F27eAD9083C756Cc2",
+    "tokenB": "0x0bc529c00C6401aEF6D220BE8C6Ea1667F6Ad93e",
+    "decimalsA": 18,
+    "decimalsB": 18,
+    "amountIn": "1"
+  },
+  {
+    "symbol": "WETH/COMP",
+    "tokenA": "0xC02aaA39b223FE8D0A0e5C4F27eAD9083C756Cc2",
+    "tokenB": "0xc00e94Cb662C3520282E6f5717214004A7f26888",
+    "decimalsA": 18,
+    "decimalsB": 18,
+    "amountIn": "1"
+  },
+  {
+    "symbol": "USDC/USDT",
+    "tokenA": "0xA0b86991c6218b36c1d19D4a2e9Eb0cE3606eB48",
+    "tokenB": "0xdAC17F958D2ee523a2206206994597C13D831ec7",
+    "decimalsA": 6,
+    "decimalsB": 6,
+    "amountIn": "1000"
+  },
+  {
+    "symbol": "WETH/CRV",
+    "tokenA": "0xC02aaA39b223FE8D0A0e5C4F27eAD9083C756Cc2",
+    "tokenB": "0xD533a949740bb3306d119CC777fa900bA034cd52",
+    "decimalsA": 18,
+    "decimalsB": 18,
+    "amountIn": "1"
+  },
+  {
+    "symbol": "DAI/USDT",
+    "tokenA": "0x6B175474E89094C44Da98b954EedeAC495271d0F",
+    "tokenB": "0xdAC17F958D2ee523a2206206994597C13D831ec7",
+    "decimalsA": 18,
+    "decimalsB": 6,
+    "amountIn": "1"
+  },
+  {
+    "symbol": "DAI/UNI",
+    "tokenA": "0x6B175474E89094C44Da98b954EedeAC495271d0F",
+    "tokenB": "0x1f9840a85d5aF5bf1D1762F925BDADdC4201F984",
+    "decimalsA": 18,
+    "decimalsB": 18,
+    "amountIn": "1"
+  },
+  {
+    "symbol": "DAI/CRV",
+    "tokenA": "0x6B175474E89094C44Da98b954EedeAC495271d0F",
+    "tokenB": "0xD533a949740bb3306d119CC777fa900bA034cd52",
+    "decimalsA": 18,
+    "decimalsB": 18,
+    "amountIn": "1"
+  },
+  {
+    "symbol": "UNI/SUSHI",
+    "tokenA": "0x1f9840a85d5aF5bf1D1762F925BDADdC4201F984",
+    "tokenB": "0x6B3595068778DD592e39A122f4f5a5cF09C90fE2",
+    "decimalsA": 18,
+    "decimalsB": 18,
+    "amountIn": "1"
   }
-] 
+]
