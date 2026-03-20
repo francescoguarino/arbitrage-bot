@@ -123,7 +123,7 @@ cd frontend && npm install && cd ..
 **Do not** open a public issue for security vulnerabilities.
 
 Instead:
-1. Email: security@example.com
+1. Email: guarinofrancesco42@gmail.com
 2. Include detailed description
 3. Provide proof-of-concept if possible
 4. Allow time for fix before disclosure
