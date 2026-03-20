@@ -4,6 +4,12 @@ const QUOTER_ABI = [
 ];
 const QUOTER_ADDRESS = '0xb27308f9F90D607463bb33eA1BeBb41C27CE5AB6'; // Uniswap v3 Quoter
 
+// ABI minimale per UniswapV3 Router (solo exactInputSingle)
+const ROUTER_ABI = [
+  'function exactInputSingle((address tokenIn,address tokenOut,uint24 fee,address recipient,uint256 amountIn,uint256 amountOutMinimum,uint160 sqrtPriceLimitX96)) external payable returns (uint256)'
+];
+const ROUTER_ADDRESS = '0xe592427a0aece92de3edee1f18e0157c05861564'; // Uniswap V3 Router
+
 // Fee di default: 0.3%
 const DEFAULT_FEE = 3000;
 
@@ -11,6 +17,8 @@ class UniswapV3Fetcher {
   constructor(provider) {
     this.provider = provider;
     this.quoter = new ethers.Contract(QUOTER_ADDRESS, QUOTER_ABI, provider);
+    this.router = new ethers.Contract(ROUTER_ADDRESS, ROUTER_ABI, provider);
+    
   }
 
   async getPriceSell(tokenIn, tokenOut, fee) {
@@ -34,6 +42,28 @@ class UniswapV3Fetcher {
     // Per semplicità, usiamo lo stesso metodo di getPriceSell (approssimazione)
     return this.getPriceSell(tokenIn, tokenOut, fee);
   }
+
+  // Costruisce la transazione di swap per stima gas
+  async buildSwapTx(tokenIn, tokenOut, amountIn, to) {
+    // Parametri per exactInputSingle
+    const params = {
+      tokenIn,
+      tokenOut,
+      fee: DEFAULT_FEE,
+      recipient: to,
+      amountIn,
+      amountOutMinimum: 0,
+      sqrtPriceLimitX96: 0
+    };
+    // Costruisce la txRequest
+    const iface = new ethers.utils.Interface(ROUTER_ABI);
+    const data = iface.encodeFunctionData('exactInputSingle', [params]);
+    return {
+      to: ROUTER_ADDRESS,
+      data,
+      value: 0
+    };
+  }
 }
 
 async function getQuote(tokenIn, tokenOut, amountIn, provider) {
@@ -56,4 +86,4 @@ async function getQuote(tokenIn, tokenOut, amountIn, provider) {
   }
 }
 
-module.exports = { getQuote }; 
+module.exports = { getQuote, buildSwapTx: async (...args) => (new UniswapV3Fetcher(args[3])).buildSwapTx(args[0], args[1], args[2], args[4]) }; 

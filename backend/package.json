@@ -1,17 +1,28 @@
 {
-  "name": "backend",
+  "name": "arbitrage-bot-backend",
   "version": "1.0.0",
-  "main": "index.js",
+  "description": "Backend service for cryptocurrency arbitrage detection",
+  "main": "index.cjs",
+  "type": "module",
   "scripts": {
-    "start": "node index.js",
+    "start": "node index.cjs",
+    "dev": "node --watch index.cjs",
     "test": "echo \"Error: no test specified\" && exit 1"
   },
-  "keywords": [],
-  "author": "",
-  "license": "ISC",
-  "description": "",
+  "keywords": [
+    "arbitrage",
+    "ethereum",
+    "uniswap",
+    "defi"
+  ],
+  "author": "Francesco Guarino",
+  "license": "MIT",
+  "engines": {
+    "node": ">=14.0.0"
+  },
   "dependencies": {
     "@uniswap/sdk-core": "^7.7.2",
+    "better-sqlite3": "^12.2.0",
     "cors": "^2.8.5",
     "dotenv": "^16.5.0",
     "ethers": "^5.8.0",

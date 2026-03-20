@@ -1,4 +1,40 @@
 {
+  "name": "arbitrage-bot",
+  "version": "1.0.0",
+  "description": "Automated cryptocurrency arbitrage bot for Uniswap V2/V3 arbitrage discovery on Ethereum mainnet",
+  "main": "backend/index.cjs",
+  "scripts": {
+    "start": "concurrently \"cd backend && npm start\" \"cd frontend && npm start\"",
+    "dev": "npm start",
+    "backend": "cd backend && npm start",
+    "frontend": "cd frontend && npm start"
+  },
+  "keywords": [
+    "arbitrage",
+    "cryptocurrency",
+    "uniswap",
+    "defi",
+    "ethereum",
+    "trading",
+    "bot"
+  ],
+  "author": "Francesco Guarino",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/francescoguarino/arbitrage-bot"
+  },
+  "homepage": "https://github.com/francescoguarino/arbitrage-bot#readme",
+  "bugs": {
+    "url": "https://github.com/francescoguarino/arbitrage-bot/issues"
+  },
+  "engines": {
+    "node": ">=14.0.0",
+    "npm": ">=6.0.0"
+  },
+  "devDependencies": {
+    "concurrently": "^7.6.0"
+  },
   "dependencies": {
     "axios": "^1.10.0"
   }

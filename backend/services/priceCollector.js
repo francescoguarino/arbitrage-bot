@@ -1,3 +1,4 @@
+require('dotenv').config();
 console.log('PriceCollector caricato');
 
 const path = require('path');
@@ -11,8 +12,12 @@ const Token = require('../models/Token.js');
 const dexes = JSON.parse(fs.readFileSync(path.join(__dirname, '../config/dexes.json')));
 const pairs = JSON.parse(fs.readFileSync(path.join(__dirname, '../config/pairs.json')));
 
-// Inizializza provider ethers (puoi cambiare RPC_URL con la tua variabile d'ambiente)
-const provider = new ethers.providers.JsonRpcProvider('https://mainnet.infura.io/v3/88cbe5417f75433c9ebf38f4e838aaa7');
+if (!process.env.RPC_URL) {
+  throw new Error('RPC_URL not configured in environment variables. Please set it in .env file.');
+}
+
+// Inizializza provider ethers da variabile d'ambiente
+const provider = new ethers.providers.JsonRpcProvider(process.env.RPC_URL);
 
 // Inizializza fetcher reali
 const uniswapFetcher = new UniswapV3Fetcher(provider);

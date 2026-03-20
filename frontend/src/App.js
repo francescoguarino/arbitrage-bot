@@ -39,14 +39,14 @@ function App() {
         <h1 className="text-4xl font-extrabold text-transparent bg-clip-text bg-gradient-to-r from-blue-400 to-purple-600 mb-2 rounded-lg p-2 inline-block">
           Monitoraggio Arbitraggio DEX
         </h1>
-        <p className="text-gray-400 text-lg">Analisi multi-DEX: Uniswap, Sushiswap, KyberSwap (e altri in arrivo). Mostra tutte le coppie e i risultati, anche non profittevoli.</p>
+        <p className="text-gray-400 text-lg">Analisi multi-DEX: Uniswap, Sushiswap (e altri in arrivo). Mostra tutte le coppie e i risultati, anche non profittevoli.</p>
       </header>
 
       <div className="flex flex-col sm:flex-row items-center justify-between bg-gray-800 p-4 rounded-xl shadow-lg mb-8">
         <div className="flex items-center space-x-4 mb-4 sm:mb-0">
           <span className="text-gray-300 font-semibold text-lg">Ethereum Mainnet</span>
           <p className="text-gray-500 text-sm">
-            Opportunità e dettagli da Uniswap, Sushiswap, KyberSwap. Tutte le coppie, breakdown completo.
+            Opportunità e dettagli da Uniswap, Sushiswap. Tutte le coppie, breakdown completo.
           </p>
         </div>
         <button
@@ -127,7 +127,7 @@ function App() {
       </div>
 
       <footer className="text-center text-gray-500 text-sm mt-10">
-        <p>Analisi multi-DEX: Uniswap, Sushiswap, KyberSwap. Mostra tutte le coppie e i dettagli, anche non profittevoli.</p>
+        <p>Analisi multi-DEX: Uniswap, Sushiswap. Mostra tutte le coppie e i dettagli, anche non profittevoli.</p>
         <p>Dati recuperati da <code>http://localhost:3001/api/arbs</code>.</p>
       </footer>
     </div>

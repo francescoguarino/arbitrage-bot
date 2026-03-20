@@ -1,3 +1,4 @@
+require('dotenv').config();
 const fs = require('fs');
 const path = require('path');
 const { ethers } = require('ethers');
@@ -10,7 +11,11 @@ const PAIR_ABI = require('./abis/UniswapV2Pair.json');
 const tokens = JSON.parse(fs.readFileSync(path.join(__dirname, 'config/tokens.json')));
 const pairsPath = path.join(__dirname, 'config/pairs.json');
 
-const provider = new ethers.providers.JsonRpcProvider(process.env.RPC_URL || 'https://mainnet.infura.io/v3/88cbe5417f75433c9ebf38f4e838aaa7');
+if (!process.env.RPC_URL) {
+  throw new Error('RPC_URL not configured in environment variables. Please set it in .env file.');
+}
+
+const provider = new ethers.providers.JsonRpcProvider(process.env.RPC_URL);
 
 const MIN_RESERVE = 1; // 1 unità "umana"
 const BATCH_SIZE = 8;

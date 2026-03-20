@@ -3,6 +3,7 @@ const path = require('path');
 const { ethers, BigNumber } = require('ethers');
 const { getBestQuote } = require('./quoteOrchestrator');
 const { getEstimatedGasCostBreakdown, getFlashLoanFee, getDynamicGasPriceGwei } = require('../utils/gasAndFee');
+const { salvaOpportunita } = require('../db');
 
 const UNISWAP_FACTORY = ethers.utils.getAddress('0x5C69bEe701ef814a2B6a3EDD4B1652CB9cc5aA6f');
 const SUSHISWAP_FACTORY = ethers.utils.getAddress('0xc0aee478e3658e2610c5f7a4a2e1777ce9e4f2ac');
@@ -64,55 +65,67 @@ class ArbitrageV2Service {
   async getOpportunities() {
     const results = [];
     const now = new Date().toISOString();
-    const minProfitETH = config.minProfitETH || 0.01;
+    const minProfitETH = config.minProfitETH || 0.001;
     const dynamicGasPrice = await getDynamicGasPriceGwei(this.provider);
     const gasBreakdown = getEstimatedGasCostBreakdown(dynamicGasPrice);
 
+    function formatNumber(num, decimals = 8) {
+      if (isNaN(num) || !isFinite(num)) return '-';
+      return parseFloat(num).toFixed(decimals);
+    }
+
     for (const pair of pairs) {
       try {
-        const amountIn = ethers.utils.parseUnits(pair.amountIn, pair.decimalsA);
-        const { allQuotes } = await getBestQuote(pair.tokenA, pair.tokenB, amountIn.toString(), this.provider);
-        console.log(`[DEBUG] ${pair.symbol} allQuotes:`, allQuotes);
-        // Filtra solo quote valide
-        const validQuotes = allQuotes.filter(q => q && q.amountOut && !isNaN(q.amountOut) && parseFloat(q.amountOut) > 0);
-        let buyDex = '-', buyPrice = '-', sellDex = '-', sellPrice = '-';
-        if (validQuotes.length > 0) {
-          let minQ = validQuotes[0], maxQ = validQuotes[0];
-          for (const q of validQuotes) {
-            if (parseFloat(q.amountOut) > parseFloat(maxQ.amountOut)) maxQ = q;
-            if (parseFloat(q.amountOut) < parseFloat(minQ.amountOut)) minQ = q;
+        // Calcolo per 1 intero di tokenA (es: 1 ETH)
+        const amountInA = ethers.utils.parseUnits('1', pair.decimalsA);
+        // Calcolo per 1 intero di tokenB (es: 1 USDT)
+        const amountInB = ethers.utils.parseUnits('1', pair.decimalsB);
+        // Ottieni quotazioni per entrambe le direzioni da tutti i DEX
+        const quotesAB = await Promise.all([
+          require('./quoteOrchestrator').getBestQuote(pair.tokenA, pair.tokenB, amountInA.toString(), this.provider),
+          require('./quoteOrchestrator').getBestQuote(pair.tokenB, pair.tokenA, amountInB.toString(), this.provider)
+        ]);
+        // quotesAB[0].allQuotes: tokenA -> tokenB (vendo 1 tokenA, ricevo X tokenB)
+        // quotesAB[1].allQuotes: tokenB -> tokenA (vendo 1 tokenB, ricevo X tokenA)
+        const allQuotesAB = quotesAB[0].allQuotes;
+        const allQuotesBA = quotesAB[1].allQuotes;
+        for (const buyQ of allQuotesBA) { // Compro tokenA usando tokenB (quindi vendo 1 tokenB)
+          for (const sellQ of allQuotesAB) { // Vendo 1 tokenA per tokenB
+            if (!buyQ || !sellQ) continue;
+            // Prezzo acquisto: quanto tokenB serve per ottenere 1 tokenA (inverso di quanto tokenA ottengo vendendo 1 tokenB)
+            const buyPrice = 1 / parseFloat(ethers.utils.formatUnits(buyQ.amountOut, pair.decimalsA));
+            // Prezzo vendita: quanto tokenB ottengo vendendo 1 tokenA
+            const sellPrice = parseFloat(ethers.utils.formatUnits(sellQ.amountOut, pair.decimalsB));
+            // Scarta valori assurdi o incoerenti
+            if (buyPrice <= 0 || sellPrice <= 0 || !isFinite(buyPrice) || !isFinite(sellPrice)) continue;
+            // Profitto lordo: differenza tra prezzo di vendita e prezzo di acquisto (per 1 tokenA)
+            const grossProfit = sellPrice - buyPrice;
+            const flashLoanFee = getFlashLoanFee(1); // sempre per 1 tokenA
+            const netProfit = grossProfit - gasBreakdown.eth - flashLoanFee;
+            const opp = {
+              pair: pair.symbol,
+              tokenA: pair.tokenA,
+              tokenB: pair.tokenB,
+              decimalsA: pair.decimalsA,
+              decimalsB: pair.decimalsB,
+              buyDex: buyQ.dex || buyQ.route,
+              buyPrice: parseFloat(formatNumber(buyPrice)),
+              sellDex: sellQ.dex || sellQ.route,
+              sellPrice: parseFloat(formatNumber(sellPrice)),
+              grossProfit: parseFloat(formatNumber(grossProfit)),
+              gasCostEth: parseFloat(formatNumber(gasBreakdown.eth, 6)),
+              gasCostUsd: parseFloat(formatNumber(gasBreakdown.usd, 2)),
+              flashLoanFee: parseFloat(formatNumber(flashLoanFee, 6)),
+              netProfit: parseFloat(formatNumber(netProfit)),
+              isProfitable: netProfit >= minProfitETH,
+              timestamp: now
+            };
+            results.push(opp);
+            salvaOpportunita(opp);
           }
-          buyPrice = ethers.utils.formatUnits(minQ.amountOut, pair.decimalsB);
-          sellPrice = ethers.utils.formatUnits(maxQ.amountOut, pair.decimalsB);
-          buyDex = minQ.dex || minQ.route;
-          sellDex = maxQ.dex || maxQ.route;
         }
-        // Profitto lordo
-        const grossProfit = (sellPrice !== '-' && buyPrice !== '-') ? (parseFloat(sellPrice) - parseFloat(buyPrice)) : 0;
-        // Costi
-        const flashLoanFee = getFlashLoanFee(parseFloat(pair.amountIn));
-        const netProfit = grossProfit - gasBreakdown.eth - flashLoanFee;
-        results.push({
-          pair: pair.symbol,
-          tokenA: pair.tokenA,
-          tokenB: pair.tokenB,
-          decimalsA: pair.decimalsA,
-          decimalsB: pair.decimalsB,
-          buyDex,
-          buyPrice,
-          sellDex,
-          sellPrice,
-          grossProfit,
-          gasCostEth: gasBreakdown.eth,
-          gasCostUsd: gasBreakdown.usd,
-          flashLoanFee,
-          netProfit,
-          allQuotes,
-          isProfitable: netProfit >= minProfitETH,
-          timestamp: now
-        });
       } catch (e) {
-        results.push({
+        const opp = {
           pair: pair.symbol,
           tokenA: pair.tokenA,
           tokenB: pair.tokenB,
@@ -121,11 +134,20 @@ class ArbitrageV2Service {
           error: e.message,
           isProfitable: false,
           timestamp: now
-        });
+        };
+        results.push(opp);
+        salvaOpportunita(opp);
       }
     }
+    // Filtro attivabile/disattivabile da config
+    const showOnlyProfitable = config.showOnlyProfitable || false;
+    const minNetProfit = config.minNetProfit !== undefined ? config.minNetProfit : 0.0001;
+    let filteredResults = results;
+    if (showOnlyProfitable) {
+      filteredResults = results.filter(r => r.netProfit !== undefined && r.netProfit > minNetProfit && r.isProfitable);
+    }
     // Ordina per profitto netto decrescente
-    return results.sort((a, b) => b.netProfit - a.netProfit || 0);
+    return filteredResults.sort((a, b) => b.netProfit - a.netProfit || 0);
   }
 }
 

@@ -9,6 +9,7 @@ const provider = new ethers.providers.JsonRpcProvider(process.env.RPC_URL);
 
 async function runArbitrageScan() {
   const minProfitETH = config.minProfitETH || 0.01;
+  const ETH_USD_PRICE = config.ethUsdPrice || 3400; // prezzo spot ETH/USDT
   const dynamicGasPrice = await getDynamicGasPriceGwei(provider);
   const gasBreakdown = getEstimatedGasCostBreakdown(dynamicGasPrice);
 
@@ -19,13 +20,25 @@ async function runArbitrageScan() {
       // Calcolo profitto lordo (in tokenB)
       const amountOutFloat = parseFloat(ethers.utils.formatUnits(amountOut, pair.decimalsB));
       const amountInFloat = parseFloat(pair.amountIn);
-      const grossProfit = amountOutFloat - amountInFloat;
-      // Calcolo costi (tutto in ETH)
+      let grossProfitUSDT = 0;
+      if (pair.symbol.endsWith('/USDT')) {
+        grossProfitUSDT = amountOutFloat - amountInFloat;
+      } else {
+        // Qui puoi aggiungere una funzione per ottenere il prezzo del tokenB in USDT
+        // Per ora assumiamo che amountOutFloat e amountInFloat siano già in USDT (da migliorare per altre coppie)
+        grossProfitUSDT = amountOutFloat - amountInFloat;
+      }
+      // Calcolo costi (tutto in ETH, poi converto in USDT)
       const flashLoanFee = getFlashLoanFee(amountInFloat);
-      const netProfit = grossProfit - gasBreakdown.eth - flashLoanFee;
-      if (netProfit >= minProfitETH) {
+      const gasCostEth = gasBreakdown.eth;
+      const feeTotaleETH = gasCostEth + flashLoanFee;
+      const feeTotaleUSDT = feeTotaleETH * ETH_USD_PRICE;
+      // Profitto netto in USDT
+      // Profiotto netto in ETH 
+      const netProfitUSDT = grossProfitUSDT - feeTotaleUSDT;
+      if (netProfitUSDT >= (minProfitETH * ETH_USD_PRICE)) {
         console.log(`🔥 Opportunità trovata su ${pair.symbol} via ${route}:`);
-        console.log(`  Profitto netto: ${netProfit.toFixed(6)} ETH (lordo: ${grossProfit.toFixed(6)} - gas: ${gasBreakdown.eth.toFixed(6)} - flashLoanFee: ${flashLoanFee.toFixed(6)})`);
+        console.log(`  Profitto netto: ${netProfitUSDT.toFixed(6)} USDT (lordo: ${grossProfitUSDT.toFixed(6)} - fee: ${feeTotaleUSDT.toFixed(6)})`);
         console.log(`  amountIn: ${amountInFloat}, amountOut: ${amountOutFloat}`);
         console.log(`  Dettaglio DEX:`, allQuotes);
       }
